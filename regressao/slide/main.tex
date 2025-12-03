@@ -1,0 +1,600 @@
+\documentclass[13pt, aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usetheme{SimplePlus}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsthm,amsmath}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{makecell}
+
+% bibtex
+\usepackage[style=authoryear, backend=biber]{biblatex}
+\addbibresource{ref.bib}
+
+\usepackage{listings}
+\usepackage{verbatim}
+\usepackage{csquotes} 
+\usepackage{alltt}
+\usepackage{textcomp}
+\usepackage{xpatch}
+\usepackage{threeparttable}
+
+\usepackage{caption}[numbered]
+\usepackage[labelformat=simple]{subcaption}
+\setbeamertemplate{caption}[numbered]
+
+\definecolor{myblue}{RGB}{31, 119, 180}
+% #1f77b4 
+\definecolor{myred}{RGB}{197, 0, 42}
+% #c5002A
+
+\renewcommand*{\mkbibacro}[1]{#1} % Remover erro da fonte
+
+\newcounter{savedenum}
+\newcommand*{\saveenum}{\setcounter{savedenum}{\theenumi}}
+\newcommand*{\resume}{\setcounter{enumi}{\thesavedenum}}
+
+\lstset{
+  basicstyle=\ttfamily,
+  columns=fullflexible,
+  literate={~}{{\raisebox{0ex}{\char`\~}}}1, % Garante que o til seja impresso corretamente
+  breaklines=true
+}
+
+\DeclareMathOperator{\EX}{\mathbb{E}} % Expected Value
+
+\AtBeginSection[]
+{
+    \begin{frame}{Sumário}
+    \tableofcontents[sectionstyle=show,
+    subsectionstyle=show/shaded/hide,
+    subsubsectionstyle=show/shaded/hide,
+    currentsection]
+  \end{frame}
+}
+
+\title{Análise da Temperatura da cidade de Petrolina}
+
+\subtitle{DE600 - Análise Estatística}
+
+\author[Moisés Sales, Roberto Ferreira Manghi]{Moisés Sales \texorpdfstring{\newline}{e} \small{Prof. Dr.} Roberto Ferreira Manghi}
+
+\institute[Universidade Federal de Pernambuco, Departamento de Estatística]{Universidade Federal de Pernambuco \newline Departamento de Estatística}
+
+
+\date{Dec. $2025$}
+
+\begin{document}
+
+\maketitle
+
+\section{Introdução}
+\begin{frame}
+    \frametitle{Introdução}
+
+    \begin{itemize}
+        \item A temperatura média diária do ar é uma variável climática de fundamental importância, influenciando diretamente a agricultura, o consumo de energia e a saúde pública. A capacidade de estimar essa variável com precisão é de suma importância.
+        \pause
+        \item Dada a natureza de série temporal das observações diárias de temperatura, estudos nesta área frequentemente utilizam métodos dedicados como os modelos ARIMA ou SARIMA, como por exemplo \textcite{chechi2012modelos}, que utilizou modelos de séries temporais para previsão das temperaturas médias mensais em Erechin, RS.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Introdução}
+
+    \begin{itemize}
+        \item Contudo, além da dependência temporal, fatores externos, como pressão atmosférica, umidade, entre outros, também podem influenciar a temperatura média, desta forma, modelos de regressão podem ser vistos como uma alternativa viável e altamente interpretável.
+        \pause
+        \item Buscamos entender se existe alguma relação funcional entre a temperatura média diária e outras variáveis meteorológicas observadas no dia. 
+    \end{itemize} 
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Introdução}
+
+   \begin{itemize}
+        \item Esse método já foi previamente utilizado em outros estudos, como por exemplo: \citetitle{santosmodelo}, em que foram utilizados três diferentes modelos de regressão com o intuito de explicar as temperaturas em função de outras variáveis meteorológicas, como a umidade relativa do ar mínima, a radiação global, entre outros.
+
+        \pause
+
+        \item Desta forma, o presente trabalho tem como objetivo aplicar e avaliar modelos de regressão para explicar a variação da temperatura diária média da cidade de Petrolina. A análise visa identificar os preditores meteorológicos que possuem a maior capacidade explicativa sobre a temperatura e diagnosticar a adequação do modelo para o cenário climático local.
+    \end{itemize} 
+
+\end{frame}
+
+\section{Objetivos}
+\begin{frame}
+    \frametitle{Objetivos}
+    
+    O objetivo é estudar a variável \texttt{TEMPERATURA DO AR - BULBO SECO, HORARIA (°C)} na cidade de Petrolina, de acordo com as seguintes variáveis: \textit{Precipitação Total}, \textit{Pressão Atmosférica ao Nível da Estação}, \textit{Temperatura do Ponto de Orvalho}, \textit{Umidade Relativa do Ar}, \textit{Direção do Vento}, \textit{Rajada Máxima do Vento}, \textit{Velocidade do Vento} e \textit{Estação do Ano}.
+
+\end{frame}
+
+\section{Métodos}
+\begin{frame}
+    \frametitle{Métodos}
+
+   \begin{itemize}
+        \item O banco de dados contém $6.458$ observações diárias, correspondente a um período de aproximadamente $9$ meses,  dividido por horas do dia, dentre estas, $2.975$ são observações com valores totalmente ausentes, sendo estes descartados da análise.
+
+        \pause
+        
+        \item Para imputar os valores ausentes das variáveis preditoras, utilizamos a média diária da respectiva variável. Nos casos em que um dia inteiro não possuía dados, a imputação foi feita utilizando-se a média do dia anterior.
+
+        \pause
+
+        \item Todos os dados foram agrupados por dia e tomamos o valor médio diário para todas as variáveis, ou seja, após o agrupamento, existem $162$ (dias) observações, visto que buscamos estudar a temperatura média diária. Além disso, foi-se criada a variável estação do ano.
+
+    \end{itemize} 
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Métodos}
+
+   \begin{itemize}
+        \item Foi utilizada a transformação de Box-Cox na variável resposta, cujo objetivo foi satisfazer as suposições do modelo de regressão linear, após isso, utilizou-se o método \textit{step-wise} para realizar uma primeira seleção de variáveis para o modelo.
+
+        \pause
+
+        \item Por fim, realizou-se uma análise de diagnóstico, buscando identificar qual modelo, dentro os testados, desempenhou melhor. Diferentes testes estatísticos foram utilizados com o objetivo de verificar se o modelo final atendeu a todas as suposições: realizou-se o teste de Kolmogorov-Smirnov (para normalidade), o teste de Breusch-Pagan (para homoscedasticidade) e foram calculados os Fatores de Inflação de Variância (VIFs) para multicolinearidade.
+
+    \end{itemize} 
+
+\end{frame}
+
+\section{Resultados}
+
+\subsection{Análise Descritiva}
+\begin{frame}
+    \frametitle{Análise Descritiva}
+
+    \begin{itemize}
+        \item Investigou-se a natureza da ocorrência dos valores ausentes. Por meio de análises de frequência, não foi identificada dependência sistemática entre a ausência de dados e os padrões de curto prazo (horas do dia ou dias da semana).
+
+        \pause
+
+        \item Contudo, observou-se uma forte concentração de valores ausentes em períodos específicos, indicando uma dependência com o fator sazonal. \pause Especificamente, o mês de Fevereiro apresentou $91.4\%$ de suas observações como totalmente ausentes, seguido de perto pelo mês de Junho com $91\%$. \pause Esta concentração sugere a ocorrência de um problema na captação das informações pela estação meteorológica durante esses meses. 
+    \end{itemize}
+
+\end{frame}
+\begin{frame}
+    \frametitle{Análise Descritiva}
+
+    Após a eliminação das observações faltantes da variável resposta, os únicos valores ausentes presentes no banco de dados pertencem as variáveis: 
+    \begin{itemize}
+        \item \texttt{PRECIPITAÇÃO TOTAL, HORÁRIO(mm)}: $73$ \texttt{NA} $(\approx 0.02\%)$ ;
+        \item \texttt{TEMPERATURA DO PONTO DE ORVALHO(°C)}: $4$ \texttt{NA} $(\approx 0.001\%)$;
+        \item \texttt{UMIDADE RELATIVA DO AR, HORARIA(\%)}: $4$ \texttt{NA} $(\approx 0.001\%)$.
+    \end{itemize}
+    Note que os dados ainda não foram agrupados por dia, ou seja, existem apenas 4 observações (horas) que não foram captadas para as variáveis \textit{Umidade Relativa do Ar} e a \textit{Temperatura do Ponto de Orvalho}.
+
+\end{frame}
+
+\subsubsection{Análise Univariada}
+\begin{frame}
+    \frametitle{Análise Univariada}
+    
+    \begin{table}[!ht]
+        \centering
+        \caption{Frequência dos dados por estação do ano:}
+        \begin{tabular}{rlll}
+            \hline
+            Estação & Porcentagem \\ 
+            \hline
+            Inverno & 40.1\%  \\ 
+            Outono & 40.1\%  \\ 
+            Primavera & \phantom{0}3.1\%  \\ 
+            Verão & 16.7\%  \\ 
+            \hline
+        \end{tabular}
+    \end{table}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Análise Univariada}
+
+    \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/hist_temp_ar_b_seco.png}
+            \caption{Temperatura do Ar no Bulbo Seco Média.}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/hist_precip_tot.png}
+            \caption{Precipitação Total Média.}
+        \end{subfigure}%
+        \caption{}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Análise Univariada}
+
+    \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/hist_press_atmo.png}
+            \caption{Pressão Atmosférica Média.}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/hist_temp_p_orv.png}
+            \caption{Temp. no Ponto de Orvalho Média.}
+        \end{subfigure}%
+        \caption{}
+    \end{figure} 
+\end{frame}
+
+\begin{frame}
+    \frametitle{Análise Univariada}
+
+    \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/hist_umi_rela_ar.png}
+            \caption{Umidade Rel. do Ar Média.}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/hist_vento_direc.png}
+            \caption{Vento, Direção (°) Média.}
+        \end{subfigure}%
+        \caption{}
+    \end{figure}
+    
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Análise Univariada}
+
+    \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/hist_vento_raj_max.png}
+            \caption{Vento, Rajada Máx. Média.}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/hist_vento_vel.png}
+            \caption{Vento, Velocidade Média.}
+        \end{subfigure}%
+        \caption{}
+    \end{figure}
+\end{frame}
+
+\subsubsection{Análise Multivariada}
+\begin{frame}
+    \frametitle{Análise Multivariada}
+
+   \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/point_precip_tot.png}
+            \caption{Temp. x Precipitação}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/point_press_atmo.png}
+            \caption{Temp. x Pressão Atmosférica}
+        \end{subfigure}%
+        \caption{}
+    \end{figure} 
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Análise Multivariada}
+
+    \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/point_temp_p_orv.png}
+            \caption{Temp. x Temp. P. Orvalho}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/point_umi_rela_ar.png}
+            \caption{Temp. x Umidade Rel. Ar}
+        \end{subfigure}%
+        \caption{}
+    \end{figure}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Análise Multivariada}
+
+   \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/point_vento_direc.png}
+            \caption{Temp. x Vento, Direção (°)}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/point_vento_raj_max.png}
+            \caption{Temp. x Vento, Rajada Máx.}
+        \end{subfigure}%
+        \caption{}
+    \end{figure} 
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Análise Multivariada}
+
+   \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/point_vento_vel.png}
+            \caption{Temp. x Vento, Velocidade}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/box_estacao.png}
+            \caption{Temp. x Estação}
+        \label{fig:boxplot}
+        \end{subfigure}%
+        \caption{}
+    \end{figure} 
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Análise Multivariada}
+
+   \begin{figure}[!ht]
+        \centering
+        \includegraphics[width=0.42\linewidth]{images/corr_matrix.png}
+        \caption{Matriz de Correlação das Variáveis.}
+        \label{fig:matriz_corr}
+    \end{figure} 
+
+\end{frame}
+
+\subsection{Modelo de Regressão}
+
+\begin{frame}
+    \frametitle{Modelo de Regressão}
+
+    A transformação de Box-Cox resultou em $\lambda = 0.94$; o modelo proposto pelo método \textit{step-wise} contém as seguintes variáveis:
+
+    \begin{itemize}
+        \item Precipitação Total;
+        \item Pressão Atmosférica;
+        \item Temperatura do Ponto de Orvalho;
+        \item Umidade Relativa do Ar;
+        \item Vento, Direção;
+        \item Vento, Velocidade;
+        \item Estação.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Modelo de Regressão}
+
+    Porém, por meio da análise de diagnóstico, o modelo não satisfazia as suposições de normalidade e homoscedasticidade resíduos, além de apresentar problemas de multicolinearidade. 
+
+    Por fim, o modelo final selecionado contém as seguintes variáveis:
+
+    \begin{itemize}
+        \item Pressão Atmosférica;
+        \item Umidade Relativa do Ar;
+        \item Estação.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Modelo de Regressão}
+
+
+    Cujos coeficientes são:
+    \begin{table}[!ht]
+        \footnotesize
+        \centering
+        \caption{Coeficientes do Modelo de Regressão Proposto.}
+        \begin{threeparttable}
+            \begin{tabular}{rrrrrr}
+                \hline
+ & Estimate & Std. Error & t value & Pr($>$$|$t$|$) &\\ 
+ \hline
+                (Intercept) & 396.8580 & 34.1129 & 11.63 & 0.0000 &$\text{*} \raisebox{0.4ex}{*} \text{*}$\\ 
+                press\_atmo & -0.3793 & 0.0351 & -10.80 & 0.0000 &$\text{*} \raisebox{0.4ex}{*} \text{*}$\\ 
+                umi\_rela\_ar & -0.1015 & 0.0060 & -17.06 & 0.0000 &$\text{*} \raisebox{0.4ex}{*} \text{*}$\\ 
+                estação\_outono & 1.3480 & 0.1851 & 7.28 & 0.0000 &$\text{*} \raisebox{0.4ex}{*} \text{*}$\\ 
+                estação\_primavera & 0.2252 & 0.2865 & 0.79 & 0.4329 &\\ 
+                estação\_verão & 1.7663 & 0.2078 & 8.50 & 0.0000 &$\text{*} \raisebox{0.4ex}{*} \text{*}$\\ 
+                \hline
+            \end{tabular}
+            \begin{tablenotes}
+            \item Código de Signif.: $0$ ‘$\text{*} \raisebox{0.4ex}{*} \text{*}$’ $0.001$ ‘**’ $0.01$ ‘*’ $0.05$ ‘.’ $0.1$ ‘ ’ $1$ 
+            \end{tablenotes}
+        \end{threeparttable}
+        \label{tab:coef_reg}
+    \end{table}
+
+    Nenhuma interação entre as variáveis foi significativa.
+
+\end{frame}
+
+\subsubsection{Diagnóstico}
+\begin{frame}
+    \frametitle{Diagnóstico}
+
+    \begin{itemize}
+        \item O teste de Kolmogorov-Smirnov para normalidade dos resíduos resultou num $p$-valor $\approx 0$, ou seja, \textbf{rejeitamos} a hipótese de que os resíduos são normalmente distribuídos.
+
+        \pause
+
+        \item O teste de Shapiro-Wilk, $p$-valor $ = 0.044$, aponta que os resíduos \textbf{não são} normalmente distribuídos, em concordância com o teste de Kolmogorov-Smirnov.
+
+        \pause
+
+        \item O teste de Breusch-Pagan resultou num $p$-valor $= 0.5258$, ou seja, \textbf{não rejeitamos} a hipótese de homoscedasticidade.
+
+    \end{itemize}
+
+    \pause
+
+    Os fatores de inflação de variância são dados por:
+    \begin{table}[!ht]
+        \footnotesize
+        \centering
+        \begin{tabular}{rrrr}
+            \hline
+            & GVIF & Df & GVIF$\hat{\phantom{a}}(1/(2*\text{Df}))$ \\ 
+            \hline
+            press\_atmo & 2.84 & 1 & 1.69 \\ 
+            umi\_rela\_ar & 1.71 & 1 & 1.31 \\ 
+            estação & 4.32 & 3 & 1.28 \\ 
+            \hline
+        \end{tabular}
+    \end{table}
+
+    Não exibindo graves problemas de multicolinearidade.
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Diagnóstico}
+
+   \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/resid_index.png}
+            \caption{Resíduos x Índice}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/resid_fitted.png}
+            \caption{Resíduos x Valores Ajustados}
+        \end{subfigure}%
+        \caption{}
+    \end{figure} 
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Diagnóstico}
+
+   \begin{figure}[!ht]
+        \centering
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/leverage.png}
+            \caption{Resíduo x Alavanca}
+        \end{subfigure}%
+        ~
+        \begin{subfigure}[t]{0.3\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/qq_plot.png}
+            \caption{QQ-Plot}
+        \end{subfigure}%
+        \caption{}
+    \end{figure} 
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Diagnóstico}
+
+    \small
+    Notamos que a observação $105$ se destacou nos gráficos de diagnóstico, possuindo os seguintes valores:
+
+    \begin{itemize}
+        \item \texttt{precip\_tot}: $0.00$
+        \item \texttt{press\_atmo}: $976.50$
+        \item \texttt{temp\_ar\_b\_seco}: $19.20$
+        \item \texttt{temp\_p\_orv}: $15.00$
+        \item \texttt{umi\_rela\_ar}: $77.00$
+        \item \texttt{vento\_direc}: $137.00$
+        \item \texttt{vento\_raj\_max}: $6.10$
+        \item \texttt{vento\_vel}: $3.10$
+        \item \texttt{estacao}: inverno
+    \end{itemize}
+    Essa observação é a que possui menor \texttt{Temperatura do Ar - Bulbo Seco} diária média no banco de dados (figura \ref{fig:boxplot}).
+    
+\end{frame}
+
+
+\section{Conclusão}
+\begin{frame}
+    \frametitle{Conclusões}
+
+    \begin{itemize}
+        \item Pela figura \ref{fig:matriz_corr}, podemos observar uma correlação significativa entre a variável reposta e a variável preditora \textit{Pressão Atmosférica}. Além de uma forte correlação entre algumas das variáveis preditoras, como por exemplo: \textit{Umidade Relativa do Ar} e \textit{Temperatura do Ponto de Orvalho}, evidenciando o problema de multicolinearidade que comprometeu o modelo inicial proposto pelo método \textit{step-wise}.
+        
+        \pause
+
+        \item Apesar de satisfazer parte das suposições, o modelo linear não se mostrou o mais confiável para estimativas, isto é devido à violação das suposições de normalidade dos resíduos e, principalmente, de independência, dada a natureza de série temporal dos dados.
+
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Conclusões}
+
+    \begin{itemize}
+        \item Podemos notar pela tabela \ref{tab:coef_reg} que existe uma diferença significativa entre a temperatura média diária na estação inverno em relação a estação verão, o mesmo também pode ser observado por meio da figura \ref{fig:boxplot}, o que confirmou achados esperados.
+
+        \pause
+
+        \item A retirada da observação $105$ não altera a inferência nem as decisões dos testes de hipótese, por esse motivo ela foi mantida no modelo final. Nenhuma observação foi considerada influente.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+    \frametitle{Conclusões}
+
+\begin{itemize}
+    \item Por fim, o modelo escolhido, apesar de satisfazer grande parte das suposições verificadas, não se mostra o mais confiável para estimativas. Visto que os dados não possuem uma natureza normal, além de existir uma correlação entre as próprias observações, devido a sua natureza temporal, outros métodos podem ser verificados como mais eficientes.
+
+    \pause
+
+    \item A utilização de Modelos Lineares Generalizados (GLM), que consigam lidar melhor com a natureza não gaussiana dos dados, ou a utilização de modelos de séries temporais (como a classe ARIMA) que incorporem a autocorrelação inerente das observações diárias, podem se mostrar mais efetivos para este estudo.
+\end{itemize}
+
+\end{frame}
+
+\section{Bibliografia}
+
+\begin{frame}
+    \frametitle{Bibliografia}
+
+    \printbibliography
+    
+\end{frame}
+
+
+\end{document}

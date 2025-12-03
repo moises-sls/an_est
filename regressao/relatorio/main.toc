@@ -1,0 +1,13 @@
+\babel@toc {brazilian}{}\relax 
+\contentsline {section}{\tocsection {}{1}{Introdução}}{3}{}%
+\contentsline {section}{\tocsection {}{2}{Objetivos}}{3}{}%
+\contentsline {section}{\tocsection {}{3}{Métodos}}{4}{}%
+\contentsline {section}{\tocsection {}{4}{Resultados}}{4}{}%
+\contentsline {subsection}{\tocsubsection {}{4.1}{Análise Descritiva}}{4}{}%
+\contentsline {subsubsection}{\tocsubsubsection {}{4.1.1}{Análise Univariada}}{4}{}%
+\contentsline {subsubsection}{\tocsubsubsection {}{4.1.2}{Análise Multivariada}}{6}{}%
+\contentsline {subsection}{\tocsubsection {}{4.2}{Modelo de Regressão}}{7}{}%
+\contentsline {subsubsection}{\tocsubsubsection {}{4.2.1}{Diagnóstico}}{8}{}%
+\contentsline {section}{\tocsection {}{5}{Conclusões}}{9}{}%
+\contentsline {section}{\tocsection {}{6}{Bibliografia}}{9}{}%
+\contentsline {section}{\tocsection {}{}{Refer\^encias}}{9}{}%

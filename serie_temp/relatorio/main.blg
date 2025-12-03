@@ -1,0 +1,9 @@
+[0] Config.pm:328> INFO - This is Biber 2.21
+[0] Config.pm:331> INFO - Logfile is 'main.blg'
+[76] biber:342> INFO - === sáb nov 15, 2025, 21:56:08
+[91] Biber.pm:421> INFO - Reading 'main.bcf'
+[168] Biber.pm:1002> INFO - Found 0 citekeys in bib section 0
+[185] bbl.pm:676> INFO - Writing 'main.bbl' with encoding 'UTF-8'
+[185] bbl.pm:779> INFO - Output to main.bbl
+[185] Biber.pm:132> WARN - The file 'main.bcf' does not contain any citations!
+[185] Biber.pm:134> INFO - WARNINGS: 1

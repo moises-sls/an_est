@@ -1,0 +1,12 @@
+\babel@toc {brazil}{}\relax 
+\beamer@sectionintoc {1}{Introdução}{2}{0}{1}
+\beamer@sectionintoc {2}{Objetivos}{9}{0}{2}
+\beamer@sectionintoc {3}{Métodos}{11}{0}{3}
+\beamer@sectionintoc {4}{Resultados}{17}{0}{4}
+\beamer@subsectionintoc {4}{1}{Análise Descritiva}{18}{0}{4}
+\beamer@subsubsectionintoc {4}{1}{1}{Análise Univariada}{23}{0}{4}
+\beamer@subsubsectionintoc {4}{1}{2}{Análise Multivariada}{28}{0}{4}
+\beamer@subsectionintoc {4}{2}{Modelo de Regressão}{33}{0}{4}
+\beamer@subsubsectionintoc {4}{2}{1}{Diagnóstico}{36}{0}{4}
+\beamer@sectionintoc {5}{Conclusão}{43}{0}{5}
+\beamer@sectionintoc {6}{Bibliografia}{50}{0}{6}
